@@ -81,5 +81,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !$administradorExiste) {
             <?php } ?>
         </section>
     </main>
+    <script src="js/scripts.js"></script>
 </body>
 </html>

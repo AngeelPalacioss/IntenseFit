@@ -8,18 +8,18 @@ $paginaActiva = "admin";
 $mensaje = $_SESSION["mensaje"] ?? "";
 unset($_SESSION["mensaje"]);
 
-$resultadoTotal = mysqli_query($conexion, "SELECT COUNT(*) AS total FROM clientes");
+$resultadoTotal = mysqli_query($conexion, "SELECT COUNT(*) AS total FROM clientes WHERE activo = 1");
 $totalClientes = mysqli_fetch_assoc($resultadoTotal)["total"];
 $resultadoActivos = mysqli_query(
     $conexion,
     "SELECT COUNT(*) AS total FROM membresias
-     WHERE estado = 'activa' AND fecha_inicio <= CURDATE() AND fecha_fin >= CURDATE()"
+     WHERE id_cliente IN (SELECT id_cliente FROM clientes WHERE activo = 1) AND estado = 'activa' AND fecha_inicio <= CURDATE() AND fecha_fin >= CURDATE()"
 );
 $clientesActivos = mysqli_fetch_assoc($resultadoActivos)["total"];
 $resultadoProximas = mysqli_query(
     $conexion,
     "SELECT COUNT(*) AS total FROM membresias
-     WHERE estado = 'activa' AND fecha_fin BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 14 DAY)"
+     WHERE id_cliente IN (SELECT id_cliente FROM clientes WHERE activo = 1) AND estado = 'activa' AND fecha_fin BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 14 DAY)"
 );
 $porVencer = mysqli_fetch_assoc($resultadoProximas)["total"];
 $resultadoVentas = mysqli_query(
@@ -43,6 +43,7 @@ $consultaClientes = mysqli_query(
          WHERE m2.id_cliente = c.id_cliente
      )
      LEFT JOIN planes_membresia AS p ON p.id_plan = m.id_plan
+     WHERE c.activo = 1
      ORDER BY c.id_cliente DESC"
 );
 
@@ -99,7 +100,7 @@ $consultaPagos = mysqli_query(
 
         <section class="resumen-tarjetas">
             <article class="tarjeta">
-                <p class="etiqueta">CLIENTES REGISTRADOS</p>
+                <p class="etiqueta">CLIENTES EN EL DIRECTORIO</p>
                 <h2><?php echo escapar($totalClientes); ?></h2>
                 <p>Guardados en la base de datos</p>
             </article>
@@ -145,13 +146,17 @@ $consultaPagos = mysqli_query(
         <section class="seccion">
             <div class="encabezado-seccion">
                 <div><p class="etiqueta">DIRECTORIO</p><h2>Clientes</h2></div>
+                <div id="buscador" hidden>
+                    <label for="buscar-cliente">Buscar por nombre o correo</label>
+                    <input class="busqueda" type="search" id="buscar-cliente" aria-controls="directorio">
+                </div>
             </div>
             <div class="tabla-contenedor">
-                <table>
-                    <thead><tr><th>ID</th><th>Cliente</th><th>Correo</th><th>Desde</th><th>Plan</th><th>Estado</th><th>Vence</th></tr></thead>
+                <table id="directorio">
+                    <thead><tr><th>ID</th><th>Cliente</th><th>Correo</th><th>Desde</th><th>Plan</th><th>Estado</th><th>Vence</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <?php if (mysqli_num_rows($consultaClientes) == 0) { ?>
-                            <tr><td colspan="7">Todavía no hay clientes registrados.</td></tr>
+                            <tr><td colspan="8">Todavía no hay clientes registrados.</td></tr>
                         <?php } ?>
                         <?php while ($cliente = mysqli_fetch_assoc($consultaClientes)) {
                             $estado = $cliente["estado"] ?? "sin membresía";
@@ -161,7 +166,7 @@ $consultaPagos = mysqli_query(
                                 $estado = "por vencer";
                             }
                         ?>
-                            <tr>
+                            <tr class="fila-cliente">
                                 <td><?php echo escapar($cliente["id_cliente"]); ?></td>
                                 <td><?php echo escapar($cliente["nombres"] . " " . $cliente["apellidos"]); ?></td>
                                 <td><?php echo escapar($cliente["correo"]); ?></td>
@@ -169,11 +174,17 @@ $consultaPagos = mysqli_query(
                                 <td><?php echo escapar($cliente["nombre_plan"] ?? "Sin plan"); ?></td>
                                 <td><span class="estado <?php echo $estado == "activa" ? "" : "estado-aviso"; ?>"><?php echo escapar(ucfirst($estado)); ?></span></td>
                                 <td><?php echo escapar($cliente["fecha_fin"] ?? "Pendiente"); ?></td>
+                                <td>
+                                    <a class="enlace-rojo" href="registro-cliente.php?accion=editar&amp;id=<?php echo (int)$cliente["id_cliente"]; ?>">Editar</a>
+                                    ·
+                                    <a class="enlace-rojo" href="registro-cliente.php?accion=eliminar&amp;id=<?php echo (int)$cliente["id_cliente"]; ?>">Eliminar</a>
+                                </td>
                             </tr>
                         <?php } ?>
                     </tbody>
                 </table>
             </div>
+            <p id="resultado-busqueda" role="status"></p>
         </section>
 
         <section class="seccion">
@@ -201,5 +212,6 @@ $consultaPagos = mysqli_query(
         </section>
     </main>
     <?php include "footer.php"; ?>
+    <script src="js/scripts.js"></script>
 </body>
 </html>

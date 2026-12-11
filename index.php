@@ -36,7 +36,26 @@ if ($consultaAdmin) {
         <section class="login-info">
             <p class="marca">INTENSE<span>FIT</span></p>
             <h1>Tu espacio para entrenar mejor.</h1>
-            <p>Consulta tu membresía y mantén al día tu cuenta de IntenseFit.</p>
+            <div id="carrusel" aria-label="Servicios de IntenseFit" role="region">
+                <div class="diapositivas" aria-live="polite">
+                    <div class="diapositiva">
+                        <h2>Mi membresía</h2>
+                        <p>Consulta tu plan y la fecha en que vence.</p>
+                    </div>
+                    <div class="diapositiva" hidden>
+                        <h2>Renovar mi plan</h2>
+                        <p>Elige la duración de tu membresía y paga con PayPal.</p>
+                    </div>
+                    <div class="diapositiva" hidden>
+                        <h2>Mi recibo</h2>
+                        <p>Descarga el PDF de tu último pago confirmado.</p>
+                    </div>
+                </div>
+                <div id="controles-carrusel" hidden>
+                    <button type="button" id="anterior">Anterior</button>
+                    <button type="button" id="siguiente">Siguiente</button>
+                </div>
+            </div>
         </section>
         <section class="login-formulario">
             <h2>Iniciar sesión</h2>
@@ -52,6 +71,7 @@ if ($consultaAdmin) {
                 <div class="campo">
                     <label for="contrasena">Contraseña</label>
                     <input type="password" id="contrasena" name="contrasena" autocomplete="current-password" required>
+                    <button type="button" id="ver-clave" aria-controls="contrasena" hidden>Mostrar contraseña</button>
                 </div>
                 <button class="boton" type="submit">Entrar</button>
             </form>
@@ -64,5 +84,8 @@ if ($consultaAdmin) {
             <?php } ?>
         </section>
     </main>
+    <script src="js/scripts.js"></script>
+    <script src="js/jquery.min.js"></script>
+    <script src="js/carrusel.js"></script>
 </body>
 </html>

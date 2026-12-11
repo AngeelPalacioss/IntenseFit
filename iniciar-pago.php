@@ -8,7 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] != "POST") {
     exit;
 }
 
-$idPlan = (int)($_POST["id_plan"] ?? 0);
+$idPlan = filter_var($_POST["id_plan"] ?? "", FILTER_VALIDATE_INT);
 $idCliente = (int)$_SESSION["id_cliente"];
 $consultaPlan = mysqli_prepare(
     $conexion,

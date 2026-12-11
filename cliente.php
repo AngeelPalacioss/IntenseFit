@@ -133,5 +133,6 @@ $consultaPlanes = mysqli_query(
         </section>
     </main>
     <?php include "footer.php"; ?>
+    <script src="js/scripts.js"></script>
 </body>
 </html>

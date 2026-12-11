@@ -16,7 +16,7 @@ $consulta = mysqli_prepare(
             c.id_cliente, c.nombres, c.apellidos
      FROM usuarios AS u
      LEFT JOIN clientes AS c ON c.id_usuario = u.id_usuario
-     WHERE u.correo = ?"
+     WHERE u.correo = ? AND (u.rol = 'admin' OR c.activo = 1)"
 );
 mysqli_stmt_bind_param($consulta, "s", $correo);
 mysqli_stmt_execute($consulta);

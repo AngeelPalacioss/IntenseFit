@@ -678,6 +678,50 @@ td {
     margin: 0;
 }
 
+/* Carrusel del inicio */
+.diapositivas {
+    margin: 16px 0;
+    padding-left: 16px;
+    border-left: 4px solid var(--rojo);
+    min-height: 5.5em;
+}
+.diapositiva h2 { color: var(--blanco); }
+.diapositiva p { margin: 0; line-height: 1.5; }
+#controles-carrusel button {
+    margin-right: 6px;
+    padding: 7px 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    color: var(--blanco);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+#controles-carrusel button:hover { background: #414141; }
+
+/* Ayuda de los formularios */
+.error-campo {
+    margin: 0;
+    color: var(--rojo-oscuro);
+    font-size: 14px;
+}
+.campo [aria-invalid="true"],
+.campo-registro [aria-invalid="true"] { border-color: var(--rojo); }
+#ver-clave {
+    align-self: flex-start;
+    border: 0;
+    padding: 4px 0;
+    color: var(--rojo-oscuro);
+    background: transparent;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Buscador del directorio */
+#buscador label { display: block; margin-bottom: 5px; font-size: 14px; }
+#resultado-busqueda:empty { margin: 0; }
+
 /* Diseño adaptable */
 @media (max-width: 850px) {
     .rutina-grid {

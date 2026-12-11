@@ -2,6 +2,7 @@
 require_once "sesion.php";
 protegerPagina("admin");
 require_once "conexion.php";
+require_once "validacion-cliente.php";
 
 if ($_SERVER["REQUEST_METHOD"] != "POST") {
     header("Location: registro-cliente.php");
@@ -14,11 +15,9 @@ $telefono = trim($_POST["telefono"] ?? "");
 $nacimiento = trim($_POST["nacimiento"] ?? "");
 $correo = strtolower(trim($_POST["correo"] ?? ""));
 $contrasena = $_POST["contrasena"] ?? "";
-$idPlan = (int)($_POST["plan"] ?? 0);
-
-if ($nombre == "" || $apellidos == "" || $nacimiento == "" || !filter_var($correo, FILTER_VALIDATE_EMAIL)
-    || !preg_match("/^[0-9]{10}$/", $telefono) || strlen($contrasena) < 8
-    || $idPlan <= 0) {
+$idPlan = filter_var($_POST["plan"] ?? "", FILTER_VALIDATE_INT);
+if (!tokenClienteValido() || !datosClienteValidos($nombre, $apellidos, $telefono, $nacimiento, $correo)
+    || strlen($contrasena) < 8 || $idPlan <= 0) {
     $_SESSION["mensaje"] = "Revisa los datos del formulario e inténtalo de nuevo.";
     header("Location: registro-cliente.php");
     exit;
